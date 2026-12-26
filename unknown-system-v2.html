@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Check — Verify Your Connection</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  background: #f4f6f9;
+  color: #1f2937;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Realistic Verification Card */
+.verify-card {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 24px;
+  text-align: left;
+}
+.verify-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.shield-icon {
+  width: 24px;
+  height: 24px;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 13px;
+}
+.verify-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: #111827;
+}
+.verify-desc {
+  font-size: 13.5px;
+  color: #4b5563;
+  line-height: 1.5;
+  margin: 0 0 20px 0;
+}
+
+/* Realistic Captcha Widget Box */
+.captcha-widget {
+  background: #f9fafb;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.captcha-question {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+}
+.captcha-choices {
+  display: flex;
+  gap: 16px;
+}
+.captcha-choices label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.captcha-choices input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+.verify-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #6b7280;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 12px;
+}
+.ray-id {
+  font-family: monospace;
+}
+
+/* Compromised / Glitch Mode */
+body.compromised {
+  background: #050505;
+  color: #ff3030;
+  font-family: monospace;
+}
+body.compromised .verify-card {
+  background: #080000;
+  border: 1px solid #a00;
+  border-radius: 0;
+  box-shadow: 0 0 35px #700;
+  max-width: 500px;
+  text-align: center;
+}
+body.compromised .verify-title {
+  color: #ff3030;
+  letter-spacing: 2px;
+  font-size: 20px;
+}
+body.compromised .shield-icon {
+  background: #ff3030;
+  color: #000;
+}
+body.compromised .verify-desc {
+  color: #ff6666;
+}
+body.compromised .captcha-widget {
+  background: #110000;
+  border-color: #ff3030;
+  color: #ff3030;
+}
+body.compromised .captcha-question {
+  color: #ff3030;
+}
+body.compromised .verify-footer {
+  border-top-color: #400;
+  color: #a00;
+}
+
+#breachScreen, #secret, #black, #ending { display: none; }
+
+#breachScreen {
+  text-align: left;
+  background: #000;
+  border: 1px dashed #ff3030;
+  padding: 15px;
+  margin: 15px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #ff5555;
+}
+.progress-bar {
+  width: 100%;
+  height: 14px;
+  border: 1px solid #ff3030;
+  margin-top: 10px;
+  background: #1a0000;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #ff3030;
+  transition: width 0.2s;
+}
+
+#secret input, #secret button, #ending button {
+  padding: 11px 15px;
+  margin: 8px 4px;
+  background: #111;
+  color: #ff4040;
+  border: 1px solid red;
+  font-family: monospace;
+  font-size: 14px;
+}
+#secret button, #ending button { cursor: pointer; }
+#secret button:hover, #ending button:hover { background: #300; }
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 3px); }
+  40% { transform: translate(6px, -3px); }
+  60% { transform: translate(-4px, -4px); }
+  80% { transform: translate(4px, 4px); }
+}
+.glitching {
+  animation: shake 0.14s infinite;
+}
+
+body.blank { background: black !important; }
+body.blank * { visibility: hidden; }
+body.blank #black {
+  display: block;
+  visibility: visible;
+  position: fixed;
+  inset: 0;
+  background: black;
+}
+</style>
+</head>
+<body>
+
+<div class="verify-card" id="mainCard">
+  <div class="verify-header">
+    <span class="shield-icon" id="shieldIcon">✓</span>
+    <h1 class="verify-title" id="mainTitle">Verify you are human</h1>
+  </div>
+
+  <p class="verify-desc" id="mainDesc">
+    Please complete this quick security check to confirm your browser session before continuing.
+  </p>
+
+  <!-- Realistic CAPTCHA Box -->
+  <div class="captcha-widget" id="captchaBox">
+    <span class="captcha-question">Are you human?</span>
+    <div class="captcha-choices">
+      <label><input type="checkbox" id="chkYes" onchange="handleChoice('yes')"> Yes</label>
+      <label><input type="checkbox" id="chkNo" onchange="handleChoice('no')"> No</label>
+    </div>
+  </div>
+
+  <!-- Simulated Breach Terminal -->
+  <div id="breachScreen">
+    <div id="breachTitle"><strong>[!] CRITICAL SYSTEM ALERT</strong></div>
+    <div id="breachLog"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- Secret Override Input -->
+  <div id="secret">
+    <p id="clueText" style="color: #aaa; font-size: 12px;"></p>
+    <p>ENTER OVERRIDE KEY</p>
+    <input id="code" placeholder="Enter key">
+    <br>
+    <button onclick="checkCode()">TERMINATE BREACH</button>
+  </div>
+
+  <!-- Restored Ending -->
+  <div id="ending">
+    <h2>SYSTEM RESTORED</h2>
+    <p>Simulated breach terminated. Browser session clean.</p>
+    <button onclick="location.reload()">RESET DEMO</button>
+  </div>
+
+  <div class="verify-footer" id="footerBar">
+    <span>Connection Security Check</span>
+    <span class="ray-id" id="rayId">Ray ID: 8f94c2e19a04</span>
+  </div>
+</div>
+
+<div id="black"></div>
+
+<script>
+let audio = null;
+let breachInterval = null;
+let heartbeat = null;
+
+// Generate realistic random Ray ID on load
+document.getElementById("rayId").textContent =
+  "Ray ID: " + Math.random().toString(16).substring(2, 14);
+
+function ensureAudio() {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audio.state === "suspended") {
+    audio.resume();
+  }
+}
+
+function beep(freq, duration, volume = 0.15, type = "sine") {
+  ensureAudio();
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.value = volume;
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime + duration);
+}
+
+function playStatic(duration = 0.22) {
+  ensureAudio();
+  const bufferSize = audio.sampleRate * duration;
+  const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  const noise = audio.createBufferSource();
+  noise.buffer = buffer;
+  const gain = audio.createGain();
+  gain.gain.value = 0.08;
+  noise.connect(gain);
+  gain.connect(audio.destination);
+  noise.start();
+}
+
+function handleChoice(choice) {
+  const chkYes = document.getElementById("chkYes");
+  const chkNo = document.getElementById("chkNo");
+
+  if (choice === "yes") {
+    chkNo.checked = false;
+    if (!chkYes.checked) return;
+    startRealisticHijack("YES");
+  } else {
+    chkYes.checked = false;
+    if (!chkNo.checked) return;
+    startRealisticHijack("NO");
+  }
+}
+
+function startRealisticHijack(choiceType) {
+  ensureAudio();
+  const chkYes = document.getElementById("chkYes");
+  const chkNo = document.getElementById("chkNo");
+  chkYes.disabled = true;
+  chkNo.disabled = true;
+
+  // Brief realistic "verifying..." pause before snapping into hijack mode
+  document.getElementById("mainTitle").textContent = "Verifying...";
+  document.getElementById("mainDesc").textContent = "Checking browser integrity and session tokens...";
+
+  setTimeout(() => {
+    document.title = "⚠ SYSTEM COMPROMISED ⚠";
+    document.body.classList.add("compromised");
+
+    const card = document.getElementById("mainCard");
+    card.classList.add("glitching");
+
+    document.getElementById("shieldIcon").textContent = "!";
+    document.getElementById("mainTitle").textContent = "UNKNOWN SYSTEM";
+    document.getElementById("mainDesc").textContent = "UNAUTHORIZED PAYLOAD EXECUTED VIA VERIFICATION HOOK";
+    document.getElementById("captchaBox").style.display = "none";
+
+    const breachScreen = document.getElementById("breachScreen");
+    const breachTitle = document.getElementById("breachTitle");
+    const breachLog = document.getElementById("breachLog");
+    const fill = document.getElementById("progressFill");
+
+    breachScreen.style.display = "block";
+    breachLog.innerHTML = "";
+    fill.style.width = "0%";
+
+    // Background heartbeat pulse
+    heartbeat = setInterval(() => {
+      beep(65, 0.12, 0.18);
+      setTimeout(() => beep(85, 0.1, 0.12), 130);
+    }, 700);
+
+    const logs = choiceType === "YES"
+      ? [
+          "> HUMAN SESSION CONFIRMED...",
+          "> INJECTING TROJAN_HEART.EXE [SIMULATED]...",
+          "> DUMPING BROWSER CREDENTIAL CACHE...",
+          "> ERROR 404: FIREWALL BYPASSED",
+          "> EMERGENCY KILL-SWITCH KEY: HEART404"
+        ]
+      : [
+          "> BOT / NON-HUMAN FLAG TRIGGERED...",
+          "> DEPLOYING WORM_VOID.SYS [SIMULATED]...",
+          "> OVERWRITING LOCAL STORAGE SECTORS...",
+          "> ERROR 404: IDENTITY REJECTED",
+          "> EMERGENCY KILL-SWITCH KEY: HEART404"
+        ];
+
+    breachTitle.innerHTML = choiceType === "YES"
+      ? "<strong>⚠ BIOMETRIC TROJAN INJECTED ⚠</strong>"
+      : "<strong>⚠ AUTOMATED WORM PAYLOAD ACTIVE ⚠</strong>";
+
+    let step = 0;
+    breachInterval = setInterval(() => {
+      if (step < logs.length) {
+        breachLog.innerHTML += logs[step] + "<br>";
+        fill.style.width = ((step + 1) / logs.length) * 100 + "%";
+        playStatic(0.2);
+        beep(choiceType === "YES" ? 190 + step * 45 : 130 - step * 15, 0.15, 0.14, "sawtooth");
+        step++;
+      } else {
+        clearInterval(breachInterval);
+        card.classList.remove("glitching");
+        document.getElementById("mainDesc").textContent = "BREACH HALTED AT 100%. ENTER KILL-SWITCH KEY.";
+        document.getElementById("clueText").textContent = "HINT: Check the kill-switch key leaked in the log above.";
+        document.getElementById("secret").style.display = "block";
+      }
+    }, 850);
+  }, 900);
+}
+
+function checkCode() {
+  const code = document.getElementById("code").value.trim().toUpperCase();
+
+  if (code === "HEART404") {
+    clearInterval(heartbeat);
+    beep(600, 0.3);
+    document.getElementById("mainCard").style.display = "none";
+    document.body.classList.add("blank");
+
+    setTimeout(() => {
+      document.body.classList.remove("blank");
+      document.getElementById("mainCard").style.display = "block";
+      document.getElementById("breachScreen").style.display = "none";
+      document.getElementById("secret").style.display = "none";
+      document.getElementById("ending").style.display = "block";
+      document.getElementById("mainDesc").textContent = "OVERRIDE ACCEPTED.";
+    }, 2500);
+  } else {
+    document.getElementById("mainDesc").textContent = "INVALID KILL-SWITCH KEY. TRY AGAIN.";
+    playStatic(0.15);
+    beep(140, 0.4, 0.2, "sawtooth");
+  }
+}
+</script>
+
+</body>
+</html>
